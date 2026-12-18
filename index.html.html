@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>한울타리 포토부스 — Classic Christmas Edition</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Classic Serif & Clean Sans-Serif Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: '#11261E',
+            forestMid: '#1A3A2E',
+            forestLight: '#244A3B',
+            burgundy: '#7A1C24',
+            burgundyLight: '#9E2A2B',
+            gold: '#D4AF37',
+            goldLight: '#E6C77A',
+            ivory: '#F8F5EE',
+            ivoryMuted: '#D6CEBE',
+          },
+          fontFamily: {
+            serifEn: ['"Playfair Display"', '"Gowun Batang"', 'serif'],
+            serifKo: ['"Gowun Batang"', 'serif'],
+            sans: ['"Noto Sans KR"', 'sans-serif'],
+          },
+          boxShadow: {
+            luxe: '0 18px 42px -12px rgba(0, 0, 0, 0.55)',
+            goldGlow: '0 0 24px -4px rgba(212, 175, 55, 0.28)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      background: radial-gradient(circle at 50% 0%, #1F4336 0%, #11261E 52%, #0A1813 100%);
+      color: #F8F5EE;
+      font-family: 'Noto Sans KR', sans-serif;
+      overscroll-behavior: none;
+    }
+    /* Subtle snow canvas behind UI */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glass-card {
+      background: rgba(20, 44, 35, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55);
+    }
+    .glass-card-light {
+      background: rgba(248, 245, 238, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+    .touch-btn {
+      min-height: 58px;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .touch-btn:active {
+      transform: scale(0.98);
+    }
+    .btn-burgundy {
+      background: linear-gradient(135deg, #8F242C 0%, #6B161D 100%);
+      border: 1px solid rgba(230, 199, 122, 0.45);
+      box-shadow: 0 8px 24px -6px rgba(122, 28, 36, 0.65);
+    }
+    .btn-burgundy:hover {
+      background: linear-gradient(135deg, #9E2A2B 0%, #7A1C24 100%);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #E6C77A 0%, #C59B27 100%);
+      color: #11261E;
+      border: 1px solid rgba(248, 245, 238, 0.5);
+      box-shadow: 0 8px 24px -6px rgba(212, 175, 55, 0.45);
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #F0D68F 0%, #D4AF37 100%);
+    }
+    .btn-outline-gold {
+      background: rgba(17, 38, 30, 0.55);
+      color: #F8F5EE;
+      border: 1px solid rgba(212, 175, 55, 0.42);
+    }
+    .btn-outline-gold:hover {
+      border-color: #E6C77A;
+      background: rgba(212, 175, 55, 0.12);
+    }
+    /* Smooth screen transition */
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease-out;
+    }
+    .screen.active {
+      display: flex;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Flash overlay */
+    #flashOverlay {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease-out;
+    }
+    #flashOverlay.flash {
+      opacity: 0.92;
+      transition: none;
+    }
+    /* Refined gold range sliders */
+    input[type="range"].luxe-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(248, 245, 238, 0.22);
+      outline: none;
+    }
+    input[type="range"].luxe-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E6C77A 0%, #C59B27 100%);
+      border: 3px solid #11261E;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+      cursor: pointer;
+    }
+    /* Countdown animation */
+    @keyframes popCount {
+      0% { transform: scale(0.75); opacity: 0; }
+      45% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .count-pop {
+      animation: popCount 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* Mirror live camera video */
+    #videoEl {
+      transform: scaleX(-1);
+    }
+    /* Fine ornamental divider */
+    .ornament-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.55) 50%, transparent 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden flex flex-col relative">
+
+  <!-- Ambient Falling Snow Particles -->
+  <canvas id="snowCanvas"></canvas>
+
+  <!-- Global Screen Flash -->
+  <div id="flashOverlay" class="fixed inset-0 bg-ivory z-50"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 hidden glass-card text-ivory px-6 py-3.5 rounded-2xl shadow-luxe font-serifKo text-base sm:text-lg text-center max-w-[90vw] border border-gold/60"></div>
+
+  <!-- TinyPrint Step-by-Step Guide Modal -->
+  <div id="tinyPrintModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-luxe border border-gold/50 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-serifEn text-xs tracking-[0.25em] text-goldLight uppercase">Print Guide</p>
+          <h3 class="font-serifKo text-2xl sm:text-3xl text-ivory mt-0.5">TinyPrint 출력 안내</h3>
+        </div>
+        <button id="closeModalBtn" class="w-11 h-11 rounded-full border border-gold/40 text-goldLight hover:bg-gold/10 text-xl flex items-center justify-center transition">✕</button>
+      </div>
+      <div class="ornament-line w-full"></div>
+      <p id="modalReasonText" class="text-sm sm:text-base text-ivoryMuted bg-forest/60 p-4 rounded-2xl border border-gold/20 leading-relaxed">
+        아이패드 공유 메뉴에 <strong class="text-goldLight">TinyPrint</strong>가 표시되지 않는 경우, 아래 순서대로 사진 앱을 통해 출력해 주세요.
+      </p>
+      <ol class="space-y-3 text-sm sm:text-base text-ivory">
+        <li class="flex items-center gap-4 bg-forest/50 p-3.5 rounded-2xl border border-gold/15">
+          <span class="w-9 h-9 shrink-0 rounded-full border border-gold text-goldLight font-serifEn text-lg flex items-center justify-center">1</span>
+          <span>아래 <strong class="text-goldLight">[사진 저장하기]</strong> 버튼을 눌러 아이패드에 저장합니다.</span>
+        </li>
+        <li class="flex items-center gap-4 bg-forest/50 p-3.5 rounded-2xl border border-gold/15">
+          <span class="w-9 h-9 shrink-0 rounded-full border border-gold text-goldLight font-serifEn text-lg flex items-center justify-center">2</span>
+          <span>아이패드 홈 화면에서 <strong class="text-goldLight">사진 앱</strong>에 저장되었는지 확인합니다.</span>
+        </li>
+        <li class="flex items-center gap-4 bg-forest/50 p-3.5 rounded-2xl border border-gold/15">
+          <span class="w-9 h-9 shrink-0 rounded-full border border-gold text-goldLight font-serifEn text-lg flex items-center justify-center">3</span>
+          <span><strong class="text-goldLight">TinyPrint</strong> 앱을 실행하고 블루투스 프린터를 연결합니다.</span>
+        </li>
+        <li class="flex items-center gap-4 bg-forest/50 p-3.5 rounded-2xl border border-gold/15">
+          <span class="w-9 h-9 shrink-0 rounded-full border border-gold text-goldLight font-serifEn text-lg flex items-center justify-center">4</span>
+          <span>저장한 <strong class="text-goldLight">흑백 4컷 사진</strong>을 선택해 출력합니다.</span>
+        </li>
+      </ol>
+      <p class="text-xs text-ivoryMuted/80 text-center leading-relaxed">
+        ※ Safari 웹앱은 직접 블루투스 제어를 하지 않고, iPadOS 공유 기능 및 기기 내 사진 저장 방식을 사용합니다.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <button id="modalSaveBtn" class="touch-btn w-full rounded-2xl btn-gold font-serifKo font-bold text-lg">
+          사진 저장하기
+        </button>
+        <button id="modalConfirmBtn" class="touch-btn w-full rounded-2xl btn-outline-gold font-serifKo text-lg">
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Studio Header (NO Mute/Sound Toggle Button per user request) -->
+  <header class="w-full px-5 sm:px-8 py-4 flex items-center justify-between bg-forest/70 backdrop-blur-md border-b border-gold/25 sticky top-0 z-30">
+    <button id="homeHeaderBtn" class="flex items-center gap-3 text-left group">
+      <div class="w-9 h-9 rounded-full border border-gold/60 flex items-center justify-center text-goldLight group-hover:bg-gold/10 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+        </svg>
+      </div>
+      <div>
+        <span class="font-serifEn text-xs tracking-[0.28em] text-goldLight uppercase block leading-none">Hanultari Studio</span>
+        <span class="font-serifKo text-lg sm:text-xl text-ivory tracking-wide">한울타리 포토부스</span>
+      </div>
+    </button>
+    <div class="flex items-center gap-3">
+      <span id="wakeBadge" class="hidden sm:inline-flex items-center gap-2 text-xs tracking-wider px-3.5 py-1.5 rounded-full border border-gold/30 text-ivoryMuted bg-forestMid/50">
+        <span class="w-1.5 h-1.5 rounded-full bg-goldLight"></span>
+        화면 켜짐 유지
+      </span>
+      <span class="text-xs font-serifEn tracking-[0.22em] text-goldLight/90 uppercase hidden md:inline">
+        Winter Edition
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Responsive Container -->
+  <main class="flex-1 w-full max-w-6xl mx-auto p-4 sm:p-6 md:p-8 flex flex-col relative z-10">
+
+    <!-- ==================== SCREEN 1: START SCREEN ==================== -->
+    <section id="screen-start" class="screen active flex-col items-center justify-center flex-1 py-4">
+      <div class="glass-card rounded-[2rem] w-full max-w-3xl p-8 sm:p-12 flex flex-col items-center text-center gap-7 relative overflow-hidden">
+        <!-- Subtle corner gold accents -->
+        <div class="absolute top-4 left-4 w-8 h-8 border-t border-l border-gold/50"></div>
+        <div class="absolute top-4 right-4 w-8 h-8 border-t border-r border-gold/50"></div>
+        <div class="absolute bottom-4 left-4 w-8 h-8 border-b border-l border-gold/50"></div>
+        <div class="absolute bottom-4 right-4 w-8 h-8 border-b border-r border-gold/50"></div>
+
+        <!-- Classic Holly / Wreath Emblem -->
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border border-gold/50 bg-forest/70 flex items-center justify-center shadow-goldGlow">
+          <svg viewBox="0 0 80 80" class="w-16 h-16 sm:w-20 sm:h-20" fill="none" stroke="#E6C77A" stroke-width="1.6">
+            <circle cx="40" cy="40" r="28" stroke-dasharray="3 4"/>
+            <circle cx="40" cy="40" r="22"/>
+            <path d="M40 18L43 32L57 26L46 37L60 44L44 45L48 60L40 47L32 60L36 45L20 44L34 37L23 26L37 32L40 18Z" stroke-width="1.2" fill="rgba(212,175,55,0.14)"/>
+            <circle cx="40" cy="40" r="4" fill="#9E2A2B" stroke="#E6C77A"/>
+          </svg>
+        </div>
+
+        <div class="space-y-3">
+          <p class="font-serifEn text-xs sm:text-sm tracking-[0.35em] text-goldLight uppercase">Classic Christmas Photo Studio</p>
+          <h1 class="font-serifKo text-4xl sm:text-5xl md:text-6xl text-ivory tracking-wide font-bold">한울타리 포토부스</h1>
+          <div class="ornament-line w-48 mx-auto my-2"></div>
+          <p class="text-base sm:text-lg text-ivoryMuted font-serifKo max-w-md mx-auto leading-relaxed">
+            따뜻한 크리스마스 프레임에 오늘의 순간을 담아<br class="hidden sm:inline">
+            선명한 흑백 4컷 사진으로 소장해 보세요.
+          </p>
+        </div>
+
+        <!-- Refined 3-Step Horizontal Flow -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full mt-1">
+          <div class="glass-card-light rounded-2xl p-4 flex sm:flex-col items-center gap-3 text-left sm:text-center">
+            <span class="font-serifEn text-goldLight text-xl tracking-widest">01</span>
+            <div>
+              <div class="font-serifKo font-bold text-ivory text-base sm:text-lg">프레임 선택</div>
+              <div class="text-xs text-ivoryMuted mt-0.5">클래식 크리스마스 에디션</div>
+            </div>
+          </div>
+          <div class="glass-card-light rounded-2xl p-4 flex sm:flex-col items-center gap-3 text-left sm:text-center">
+            <span class="font-serifEn text-goldLight text-xl tracking-widest">02</span>
+            <div>
+              <div class="font-serifKo font-bold text-ivory text-base sm:text-lg">4컷 자동 촬영</div>
+              <div class="text-xs text-ivoryMuted mt-0.5">카운트다운 · 개별 재촬영</div>
+            </div>
+          </div>
+          <div class="glass-card-light rounded-2xl p-4 flex sm:flex-col items-center gap-3 text-left sm:text-center">
+            <span class="font-serifEn text-goldLight text-xl tracking-widest">03</span>
+            <div>
+              <div class="font-serifKo font-bold text-ivory text-base sm:text-lg">흑백 인쇄</div>
+              <div class="text-xs text-ivoryMuted mt-0.5">TinyPrint 미니 프린터</div>
+            </div>
+          </div>
+        </div>
+
+        <button id="startBtn" class="touch-btn w-full sm:w-auto sm:min-w-[320px] px-12 py-5 rounded-2xl btn-burgundy text-ivory font-serifKo font-bold text-xl sm:text-2xl tracking-wide flex items-center justify-center gap-3 mt-2">
+          <span>촬영 시작하기</span>
+          <span class="font-serifEn text-goldLight">→</span>
+        </button>
+
+        <p class="text-xs text-ivoryMuted/75 tracking-wide">
+          모든 사진은 외부 서버로 전송되지 않으며, 이 기기 안에서만 안전하게 처리됩니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: FRAME SELECTION ==================== -->
+    <section id="screen-frame" class="screen flex-col flex-1 gap-5">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="font-serifEn text-xs tracking-[0.28em] text-goldLight uppercase">Step 01 · Frame Selection</p>
+          <h2 class="font-serifKo text-2xl sm:text-3xl text-ivory font-bold mt-1">크리스마스 프레임 선택</h2>
+          <p class="text-sm text-ivoryMuted mt-1">흑백 감열식 미니 프린터에서도 선명하고 고급스럽게 출력되도록 설계되었습니다.</p>
+        </div>
+        <!-- Layout Toggle -->
+        <div class="flex bg-forest/80 p-1.5 rounded-2xl border border-gold/25 gap-1 self-start sm:self-auto">
+          <button data-layout="strip" class="layout-btn touch-btn min-h-[48px] px-5 rounded-xl font-serifKo font-bold text-sm sm:text-base bg-gold text-forest shadow-sm">
+            세로 4컷 (추천)
+          </button>
+          <button data-layout="grid" class="layout-btn touch-btn min-h-[48px] px-5 rounded-xl font-serifKo text-sm sm:text-base text-ivoryMuted hover:text-ivory">
+            2×2 네모 4컷
+          </button>
+        </div>
+      </div>
+
+      <!-- Christmas Frames Grid -->
+      <div id="framesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 flex-1 content-start">
+        <!-- Populated dynamically with live Canvas previews -->
+      </div>
+
+      <!-- Sticky Bottom Action Bar -->
+      <div class="sticky bottom-3 glass-card p-3.5 sm:p-4 rounded-3xl flex items-center justify-between gap-4 border border-gold/40">
+        <button id="backToStartBtn" class="touch-btn px-6 rounded-2xl btn-outline-gold font-serifKo text-lg">
+          ← 이전
+        </button>
+        <div class="hidden sm:flex items-center gap-2 text-base font-serifKo text-ivoryMuted">
+          <span>선택된 프레임:</span>
+          <span id="selectedFrameName" class="text-goldLight font-bold">클래식 홀리데이 보더</span>
+        </div>
+        <button id="goToCameraBtn" class="touch-btn flex-1 sm:flex-none sm:min-w-[240px] px-8 rounded-2xl btn-gold font-serifKo font-bold text-xl">
+          촬영하러 가기 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: CAMERA & CAPTURE ==================== -->
+    <section id="screen-camera" class="screen flex-col flex-1 gap-4">
+      <!-- Top camera bar -->
+      <div class="flex items-center justify-between glass-card px-5 py-3 rounded-2xl">
+        <button id="camBackBtn" class="touch-btn min-h-[46px] px-4 rounded-xl btn-outline-gold font-serifKo text-base">
+          ← 프레임
+        </button>
+        <div class="font-serifKo text-lg sm:text-xl text-ivory flex items-center gap-3">
+          <span class="px-3.5 py-1 rounded-full bg-burgundy border border-gold/40 text-ivory text-sm sm:text-base font-serifEn tracking-wider" id="camCutLabel">1 / 4</span>
+          <span id="camFrameLabel" class="hidden sm:inline text-goldLight text-base">클래식 홀리데이 보더</span>
+        </div>
+        <div class="w-24 flex justify-end">
+          <span id="retakeBadge" class="hidden px-3 py-1 rounded-full border border-gold text-goldLight font-serifKo text-xs">재촬영</span>
+        </div>
+      </div>
+
+      <!-- Camera Viewport -->
+      <div class="relative flex-1 min-h-[380px] sm:min-h-[460px] w-full max-w-3xl mx-auto bg-black rounded-3xl overflow-hidden shadow-luxe border-2 border-gold/50 flex items-center justify-center">
+        <video id="videoEl" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <canvas id="testCamCanvas" class="hidden w-full h-full object-cover"></canvas>
+
+        <!-- Minimal Viewfinder Corner Guides -->
+        <div class="pointer-events-none absolute top-5 left-5 w-8 h-8 border-t-2 border-l-2 border-goldLight/60"></div>
+        <div class="pointer-events-none absolute top-5 right-5 w-8 h-8 border-t-2 border-r-2 border-goldLight/60"></div>
+        <div class="pointer-events-none absolute bottom-5 left-5 w-8 h-8 border-b-2 border-l-2 border-goldLight/60"></div>
+        <div class="pointer-events-none absolute bottom-5 right-5 w-8 h-8 border-b-2 border-r-2 border-goldLight/60"></div>
+
+        <!-- Big 3-2-1 Countdown Overlay -->
+        <div id="countdownOverlay" class="pointer-events-none absolute inset-0 hidden items-center justify-center bg-forest/35 backdrop-blur-[2px]">
+          <span id="countdownText" class="font-serifEn text-[120px] sm:text-[160px] text-ivory drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)] count-pop">3</span>
+        </div>
+
+        <!-- Capture Message Pill -->
+        <div id="camStatusPill" class="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 bg-forest/80 border border-gold/40 text-ivory px-6 py-2 rounded-full font-serifKo text-base sm:text-lg backdrop-blur-md whitespace-nowrap">
+          준비가 되면 촬영 버튼을 눌러 주세요
+        </div>
+
+        <!-- Camera Error / Permission Guidance Overlay -->
+        <div id="cameraErrorBox" class="hidden absolute inset-0 bg-forest/95 p-6 sm:p-8 flex-col items-center justify-center text-center gap-4 z-20">
+          <div class="w-16 h-16 rounded-full border border-gold/50 flex items-center justify-center text-goldLight">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </div>
+          <h3 class="font-serifKo text-2xl sm:text-3xl text-ivory">카메라를 연결할 수 없습니다</h3>
+          <p id="cameraErrorMsg" class="text-sm sm:text-base text-ivoryMuted max-w-md leading-relaxed">
+            아이패드 Safari 설정에서 <strong class="text-goldLight">카메라 권한</strong>을 허용해 주세요. HTTPS 환경인지도 확인해 주세요.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-3 w-full max-w-md mt-2">
+            <button id="retryCameraBtn" class="touch-btn flex-1 rounded-2xl btn-gold font-serifKo font-bold text-lg">
+              다시 연결하기
+            </button>
+            <button id="useTestModeBtn" class="touch-btn flex-1 rounded-2xl btn-outline-gold font-serifKo text-lg">
+              테스트 촬영 모드
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thumbnail Strip of 4 Cuts -->
+      <div class="grid grid-cols-4 gap-3 max-w-3xl w-full mx-auto">
+        <div data-slot="0" class="cam-slot aspect-[4/3] bg-forest/70 rounded-2xl border border-gold/25 overflow-hidden flex items-center justify-center font-serifEn text-xl text-ivoryMuted">01</div>
+        <div data-slot="1" class="cam-slot aspect-[4/3] bg-forest/70 rounded-2xl border border-gold/25 overflow-hidden flex items-center justify-center font-serifEn text-xl text-ivoryMuted">02</div>
+        <div data-slot="2" class="cam-slot aspect-[4/3] bg-forest/70 rounded-2xl border border-gold/25 overflow-hidden flex items-center justify-center font-serifEn text-xl text-ivoryMuted">03</div>
+        <div data-slot="3" class="cam-slot aspect-[4/3] bg-forest/70 rounded-2xl border border-gold/25 overflow-hidden flex items-center justify-center font-serifEn text-xl text-ivoryMuted">04</div>
+      </div>
+
+      <!-- Shutter Button -->
+      <div class="flex justify-center pt-1 pb-2">
+        <button id="shutterBtn" class="touch-btn w-full max-w-md py-5 rounded-2xl btn-burgundy text-ivory font-serifKo font-bold text-xl sm:text-2xl tracking-wide flex items-center justify-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-goldLight"></span>
+          <span id="shutterBtnText">4컷 자동 촬영 시작</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: REVIEW & RETAKE ==================== -->
+    <section id="screen-review" class="screen flex-col flex-1 gap-5">
+      <div class="glass-card p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="font-serifEn text-xs tracking-[0.28em] text-goldLight uppercase">Step 02 · Review</p>
+          <h2 class="font-serifKo text-2xl sm:text-3xl text-ivory font-bold mt-1">촬영 결과 확인</h2>
+          <p class="text-sm text-ivoryMuted mt-1">마음에 들지 않는 컷만 선택해 다시 촬영할 수 있습니다.</p>
+        </div>
+        <button id="retakeAllFromReviewBtn" class="touch-btn min-h-[48px] px-5 rounded-2xl btn-outline-gold font-serifKo text-base self-start sm:self-auto">
+          전체 다시 촬영
+        </button>
+      </div>
+
+      <!-- 4 Cuts Grid -->
+      <div id="reviewGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Bottom Action Bar -->
+      <div class="sticky bottom-3 glass-card p-3.5 sm:p-4 rounded-3xl flex items-center justify-between gap-4 border border-gold/40">
+        <button id="reviewBackToFrameBtn" class="touch-btn px-6 rounded-2xl btn-outline-gold font-serifKo text-lg">
+          프레임 변경
+        </button>
+        <button id="goToFinalBtn" class="touch-btn flex-1 sm:flex-none sm:min-w-[280px] px-8 py-4 rounded-2xl btn-gold font-serifKo font-bold text-xl">
+          흑백 인쇄본 완성하기 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: FINAL B&W PRINT OPTIMIZATION ==================== -->
+    <section id="screen-final" class="screen flex-col flex-1 gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+
+        <!-- Left: Final Composite Preview -->
+        <div class="lg:col-span-6 glass-card p-5 sm:p-6 rounded-3xl flex flex-col items-center gap-4">
+          <div class="flex items-center justify-between w-full">
+            <span class="font-serifKo font-bold text-lg text-ivory">최종 인쇄 미리보기</span>
+            <div class="flex bg-forest/80 p-1 rounded-xl border border-gold/25 gap-1">
+              <button id="modeBwBtn" class="touch-btn min-h-[42px] px-4 rounded-lg font-serifKo font-bold text-sm bg-gold text-forest">
+                흑백 인쇄용
+              </button>
+              <button id="modeColorBtn" class="touch-btn min-h-[42px] px-4 rounded-lg font-serifKo text-sm text-ivoryMuted hover:text-ivory">
+                원본 컬러
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full flex justify-center bg-forest/55 p-4 rounded-2xl border border-gold/20 overflow-hidden">
+            <canvas id="finalCanvas" class="max-h-[62vh] w-auto max-w-full rounded shadow-luxe bg-ivory"></canvas>
+          </div>
+          <p class="text-xs text-ivoryMuted/80 text-center">
+            저장되는 파일과 TinyPrint 출력 결과물은 위 미리보기와 동일합니다.
+          </p>
+        </div>
+
+        <!-- Right: Optimization Controls & Output Buttons -->
+        <div class="lg:col-span-6 flex flex-col gap-5">
+          <!-- Sliders Card -->
+          <div class="glass-card p-6 rounded-3xl space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="font-serifEn text-xs tracking-[0.22em] text-goldLight uppercase">Thermal Print Tuning</p>
+                <h2 class="font-serifKo text-xl sm:text-2xl text-ivory font-bold mt-0.5">흑백 인쇄 명암 보정</h2>
+              </div>
+              <button id="resetAdjustBtn" class="touch-btn min-h-[42px] px-4 rounded-xl btn-outline-gold font-serifKo text-xs sm:text-sm">
+                자동 보정 복원
+              </button>
+            </div>
+            <p class="text-sm text-ivoryMuted leading-relaxed">
+              감열식 미니 프린터에서 얼굴과 윤곽이 또렷하게 표현되도록 휘도 기반 변환, 암부 리프트, S-커브 대비가 자동 적용됩니다.
+            </p>
+
+            <div class="space-y-2.5 pt-1">
+              <div class="flex justify-between font-serifKo text-base">
+                <span class="text-ivory">밝기 (Brightness)</span>
+                <span id="brightnessVal" class="font-serifEn text-goldLight">+8</span>
+              </div>
+              <input id="brightnessSlider" type="range" min="-40" max="50" value="8" class="luxe-slider">
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex justify-between font-serifKo text-base">
+                <span class="text-ivory">대비 (Contrast)</span>
+                <span id="contrastVal" class="font-serifEn text-goldLight">+22</span>
+              </div>
+              <input id="contrastSlider" type="range" min="-20" max="60" value="22" class="luxe-slider">
+            </div>
+          </div>
+
+          <!-- Action Buttons Card -->
+          <div class="glass-card p-6 rounded-3xl flex flex-col gap-3.5">
+            <h3 class="font-serifKo text-xl font-bold text-ivory mb-1">출력 및 저장</h3>
+
+            <button id="printShareBtn" class="touch-btn w-full py-5 rounded-2xl btn-burgundy text-ivory font-serifKo font-bold text-xl flex items-center justify-center gap-2">
+              <span>TinyPrint로 출력하기</span>
+            </button>
+
+            <button id="savePhotoBtn" class="touch-btn w-full py-5 rounded-2xl btn-gold font-serifKo font-bold text-xl flex items-center justify-center gap-2">
+              <span>사진 저장하기</span>
+            </button>
+
+            <button id="startOverBtn" class="touch-btn w-full py-4 rounded-2xl btn-outline-gold font-serifKo text-lg mt-1">
+              다시 촬영하기
+            </button>
+
+            <button id="showGuideLinkBtn" class="text-xs sm:text-sm text-ivoryMuted hover:text-goldLight underline underline-offset-4 py-2 transition">
+              TinyPrint로 인쇄하는 방법 자세히 보기
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. AMBIENT SNOW PARTICLES (Refined & Subtle)
+    // =========================================================================
+    (function initSnow() {
+      const canvas = document.getElementById('snowCanvas');
+      const ctx = canvas.getContext('2d');
+      let flakes = [];
+      let w = 0, h = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(75, Math.floor((w * h) / 18000));
+        flakes = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.2 + 0.8,
+          vy: Math.random() * 0.55 + 0.25,
+          vx: (Math.random() - 0.5) * 0.35,
+          a: Math.random() * 0.45 + 0.18
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.008) * 0.15;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(248, 245, 238, ${f.a})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      tick();
+    })();
+
+    // =========================================================================
+    // 2. STATE & CLASSIC CHRISTMAS FRAMES
+    // =========================================================================
+    const state = {
+      screen: 'start',
+      layout: 'strip', // 'strip' (세로 4컷) or 'grid' (2x2 네모 4컷)
+      frameId: 'xmas_classic',
+      photos: [null, null, null, null],
+      isCapturing: false,
+      retakeIndex: null,
+      useTestMode: false,
+      stream: null,
+      testAnimId: null,
+      bwMode: true,
+      brightness: 8,
+      contrast: 22,
+      wakeLock: null
+    };
+
+    const FRAMES = [
+      {
+        id: 'xmas_classic',
+        name: '클래식 홀리데이 보더',
+        desc: '단정한 이중 테두리와 정교한 별빛 장식',
+        bg: '#F8F5EE',
+        border: '#1B1A18',
+        accent: '#7A1C24',
+        style: 'double',
+        topLabel: 'MERRY CHRISTMAS',
+        subLabel: 'WINTER MEMORIES'
+      },
+      {
+        id: 'xmas_gold',
+        name: '빈티지 골드 프레임',
+        desc: '모서리 장식이 돋보이는 클래식 스튜디오 무드',
+        bg: '#FAF7F0',
+        border: '#1F1E1B',
+        accent: '#9A7B2C',
+        style: 'corner',
+        topLabel: 'HOLIDAY EDITION',
+        subLabel: 'SPECIAL MOMENT'
+      },
+      {
+        id: 'xmas_snow',
+        name: '윈터 스노우 플레이크',
+        desc: '섬세한 눈꽃 결정으로 채운 겨울 감성 프레임',
+        bg: '#F7F9FA',
+        border: '#1A2226',
+        accent: '#3F525C',
+        style: 'snow',
+        topLabel: 'SILENT NIGHT',
+        subLabel: 'SNOWFLAKE STORY'
+      },
+      {
+        id: 'xmas_wreath',
+        name: '크리스마스 리스',
+        desc: '상단 클래식 리스 엠블럼이 담긴 포토스트립',
+        bg: '#F8F5EF',
+        border: '#18241E',
+        accent: '#1F3A2D',
+        style: 'wreath',
+        topLabel: 'SEASON’S GREETINGS',
+        subLabel: 'DECEMBER 2026'
+      },
+      {
+        id: 'xmas_signature',
+        name: '한울타리 시그니처',
+        desc: '깊은 다크 보더로 사진을 강하게 살리는 흑백 특화',
+        bg: '#161A18',
+        border: '#E6D8B8',
+        accent: '#C9B17A',
+        style: 'dark',
+        topLabel: 'HANULTARI STUDIO',
+        subLabel: 'CHRISTMAS ARCHIVE'
+      },
+      {
+        id: 'xmas_minimal',
+        name: '심플 미니멀 크리스마스',
+        desc: '여백의 미를 살려 얼굴이 가장 돋보이는 에디션',
+        bg: '#FFFFFF',
+        border: '#202020',
+        accent: '#555555',
+        style: 'minimal',
+        topLabel: 'NOËL 2026',
+        subLabel: 'PURE MEMORIES'
+      }
+    ];
+
+    function getSelectedFrame() {
+      return FRAMES.find(f => f.id === state.frameId) || FRAMES[0];
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 3. CONTINUOUS AUTO-PLAYING CHRISTMAS MUSIC BOX BGM (No Mute Toggle)
+    // =========================================================================
+    let audioCtx = null;
+    let bgmStarted = false;
+    let bgmTimer = null;
+    let bgmNoteIndex = 0;
+
+    // Gentle music-box arrangement: "We Wish You a Merry Christmas" (in G major)
+    const NOTE = {
+      D4: 293.66, E4: 329.63, F4s: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5s: 739.99, G5: 783.99,
+      G3: 196.00, C4: 261.63, A3: 220.00, D3: 146.83, B3: 246.94, E3: 164.81
+    };
+
+    // [melodyFreq, harmonyFreq|null, durationMs]
+    const BGM_SEQUENCE = [
+      // Phrase 1
+      [NOTE.D4, NOTE.G3, 420],
+      [NOTE.G4, NOTE.B3, 420], [NOTE.G4, null, 210], [NOTE.A4, null, 210], [NOTE.G4, null, 210], [NOTE.F4s, null, 210],
+      [NOTE.E4, NOTE.C4, 420], [NOTE.E4, null, 420], [NOTE.E4, null, 420],
+      [NOTE.A4, NOTE.A3, 420], [NOTE.A4, null, 210], [NOTE.B4, null, 210], [NOTE.A4, null, 210], [NOTE.G4, null, 210],
+      [NOTE.F4s, NOTE.D3, 420], [NOTE.D4, null, 420], [NOTE.D4, null, 420],
+      // Phrase 2
+      [NOTE.B4, NOTE.G3, 420], [NOTE.B4, null, 210], [NOTE.C5, null, 210], [NOTE.B4, null, 210], [NOTE.A4, null, 210],
+      [NOTE.G4, NOTE.E3, 420], [NOTE.E4, null, 420], [NOTE.D4, null, 210], [NOTE.D4, null, 210],
+      [NOTE.E4, NOTE.C4, 420], [NOTE.A4, NOTE.D3, 420], [NOTE.F4s, null, 420],
+      [NOTE.G4, NOTE.G3, 840],
+      [NOTE.D4, null, 420],
+      // Gentle refrain
+      [NOTE.G4, NOTE.G3, 420], [NOTE.G4, null, 420], [NOTE.G4, null, 420],
+      [NOTE.F4s, NOTE.D3, 840], [NOTE.F4s, null, 420],
+      [NOTE.G4, NOTE.E3, 420], [NOTE.F4s, null, 420], [NOTE.E4, null, 420],
+      [NOTE.D4, NOTE.B3, 840], [NOTE.A4, NOTE.D3, 420],
+      [NOTE.B4, NOTE.G3, 420], [NOTE.A4, null, 420], [NOTE.G4, null, 420],
+      [NOTE.D5, NOTE.C4, 420], [NOTE.D4, null, 420], [NOTE.D4, null, 210], [NOTE.D4, null, 210],
+      [NOTE.E4, NOTE.C4, 420], [NOTE.A4, NOTE.D3, 420], [NOTE.F4s, null, 420],
+      [NOTE.G4, NOTE.G3, 1050]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playMusicBoxTone(freq, durationSec, volume = 0.065) {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      // Soft crystalline overtone for music-box sparkle
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.18, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.35, durationSec * 2.1));
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + Math.max(0.4, durationSec * 2.2));
+      osc2.stop(now + Math.max(0.4, durationSec * 2.2));
+    }
+
+    function scheduleNextBgmNote() {
+      const [mel, harm, durMs] = BGM_SEQUENCE[bgmNoteIndex];
+      const durSec = durMs / 1000;
+      playMusicBoxTone(mel, durSec, 0.06);
+      if (harm) {
+        playMusicBoxTone(harm, durSec * 1.4, 0.032);
+      }
+      bgmNoteIndex = (bgmNoteIndex + 1) % BGM_SEQUENCE.length;
+      bgmTimer = setTimeout(scheduleNextBgmNote, durMs);
+    }
+
+    function startBgmIfNeeded() {
+      ensureAudio();
+      if (!bgmStarted) {
+        bgmStarted = true;
+        scheduleNextBgmNote();
+      }
+    }
+
+    // Attempt autoplay immediately on load and unlock instantly on first iPad touch
+    window.addEventListener('load', () => {
+      try { startBgmIfNeeded(); } catch (e) {}
+    });
+    ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        startBgmIfNeeded();
+      }, { passive: true });
+    });
+
+    // Refined bell countdown & classic camera shutter SFX
+    function playBellBeep(freq = 659.25, duration = 0.25) {
+      try {
+        ensureAudio();
+        playMusicBoxTone(freq, duration, 0.14);
+      } catch (e) {}
+    }
+
+    function playShutter() {
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1400, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.075);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } catch (e) {}
+    }
+
+    function playChimeSuccess() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+        setTimeout(() => playBellBeep(n, 0.35), idx * 110);
+      });
+    }
+
+    // =========================================================================
+    // 4. SCREEN WAKE LOCK
+    // =========================================================================
+    async function requestWakeLock() {
+      const badge = document.getElementById('wakeBadge');
+      try {
+        if ('wakeLock' in navigator) {
+          state.wakeLock = await navigator.wakeLock.request('screen');
+          badge.classList.remove('hidden');
+          state.wakeLock.addEventListener('release', () => badge.classList.add('hidden'));
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.screen !== 'start') {
+        requestWakeLock();
+      }
+      if (document.visibilityState === 'visible') {
+        ensureAudio();
+      }
+    });
+
+    // =========================================================================
+    // 5. UI NAVIGATION & TOAST
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, ms = 2600) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), ms);
+    }
+
+    function showScreen(name) {
+      state.screen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(`screen-${name}`);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (name === 'frame') {
+        renderFrameCards();
+      } else if (name === 'camera') {
+        initCamera();
+        updateCamSlots();
+        const frame = getSelectedFrame();
+        document.getElementById('camFrameLabel').textContent = frame.name;
+        if (state.retakeIndex !== null) {
+          document.getElementById('retakeBadge').classList.remove('hidden');
+          document.getElementById('camCutLabel').textContent = `RETAKE ${state.retakeIndex + 1}`;
+          document.getElementById('shutterBtnText').textContent = `${state.retakeIndex + 1}번 컷 다시 촬영`;
+        } else {
+          document.getElementById('retakeBadge').classList.add('hidden');
+          document.getElementById('camCutLabel').textContent = `1 / 4`;
+          document.getElementById('shutterBtnText').textContent = `4컷 자동 촬영 시작`;
+        }
+      } else {
+        stopCamera();
+      }
+
+      if (name === 'review') renderReviewGrid();
+      if (name === 'final') renderFinalComposite();
+    }
+
+    // =========================================================================
+    // 6. CLASSIC CHRISTMAS CANVAS FRAME RENDERING (High-Contrast for B&W Print)
+    // =========================================================================
+    function drawCoverImage(ctx, img, x, y, w, h) {
+      const iw = img.width || img.videoWidth || w;
+      const ih = img.height || img.videoHeight || h;
+      const ir = iw / ih;
+      const br = w / h;
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+      if (ir > br) {
+        sw = ih * br;
+        sx = (iw - sw) / 2;
+      } else {
+        sh = iw / br;
+        sy = (ih - sh) / 2;
+      }
+      ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    }
+
+    function drawSnowflakeMotif(ctx, x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = Math.max(1.8, r * 0.11);
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -r);
+        ctx.moveTo(0, -r * 0.58);
+        ctx.lineTo(-r * 0.24, -r * 0.78);
+        ctx.moveTo(0, -r * 0.58);
+        ctx.lineTo(r * 0.24, -r * 0.78);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawStarMotif(ctx, x, y, r, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawFrameDecorations(ctx, frame, W, H, slots, footerY) {
+      const isDark = frame.style === 'dark';
+
+      // Outer border
+      ctx.strokeStyle = frame.border;
+      ctx.lineWidth = Math.max(4, W * 0.01);
+      ctx.strokeRect(ctx.lineWidth / 2, ctx.lineWidth / 2, W - ctx.lineWidth, H - ctx.lineWidth);
+
+      // Inner fine line
+      if (frame.style !== 'minimal') {
+        ctx.strokeStyle = frame.accent;
+        ctx.lineWidth = Math.max(1.5, W * 0.003);
+        const inset = W * 0.028;
+        ctx.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+      }
+
+      // Corner ornaments (strictly in margin)
+      if (frame.style === 'corner' || frame.style === 'double') {
+        const m = W * 0.048;
+        const len = W * 0.045;
+        ctx.strokeStyle = frame.accent;
+        ctx.lineWidth = Math.max(2, W * 0.004);
+        // top-left
+        ctx.beginPath(); ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m); ctx.stroke();
+        // top-right
+        ctx.beginPath(); ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len); ctx.stroke();
+        // bottom-left
+        ctx.beginPath(); ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m); ctx.stroke();
+        // bottom-right
+        ctx.beginPath(); ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len); ctx.stroke();
+      }
+
+      // Top decorative emblem
+      if (frame.style === 'snow') {
+        drawSnowflakeMotif(ctx, W * 0.12, H * 0.036, W * 0.028, frame.accent);
+        drawSnowflakeMotif(ctx, W * 0.88, H * 0.036, W * 0.028, frame.accent);
+      } else if (frame.style === 'wreath') {
+        ctx.save();
+        ctx.translate(W / 2, H * 0.023);
+        ctx.strokeStyle = frame.accent;
+        ctx.lineWidth = Math.max(2.5, W * 0.005);
+        ctx.beginPath();
+        ctx.arc(0, 0, W * 0.022, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      } else if (frame.style !== 'minimal') {
+        drawStarMotif(ctx, W * 0.14, H * 0.038, W * 0.022, frame.accent);
+        drawStarMotif(ctx, W * 0.86, H * 0.038, W * 0.022, frame.accent);
+      }
+
+      // Photo slot crisp hairline borders
+      slots.forEach((s) => {
+        ctx.strokeStyle = frame.border;
+        ctx.lineWidth = Math.max(2.5, W * 0.0045);
+        ctx.strokeRect(s.x, s.y, s.w, s.h);
+      });
+
+      // Top Header Typography
+      ctx.fillStyle = isDark ? frame.border : frame.border;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `600 ${Math.round(W * 0.034)}px "Playfair Display", serif`;
+      ctx.fillText(frame.topLabel, W / 2, frame.style === 'wreath' ? H * 0.052 : H * 0.038);
+
+      // Footer Typography: Hanultari Studio Signature
+      const midFooterY = footerY + (H - footerY) * 0.44;
+      ctx.font = `700 ${Math.round(W * 0.046)}px "Gowun Batang", serif`;
+      ctx.fillStyle = frame.border;
+      ctx.fillText('한울타리 돌봄놀이터', W / 2, midFooterY - W * 0.02);
+
+      // Subtle divider line
+      ctx.strokeStyle = frame.accent;
+      ctx.lineWidth = Math.max(1.5, W * 0.0025);
+      ctx.beginPath();
+      ctx.moveTo(W * 0.3, midFooterY + W * 0.028);
+      ctx.lineTo(W * 0.7, midFooterY + W * 0.028);
+      ctx.stroke();
+
+      ctx.font = `500 ${Math.round(W * 0.024)}px "Playfair Display", "Noto Sans KR", serif`;
+      ctx.fillStyle = frame.accent;
+      ctx.fillText(`${getTodayString()}  ·  ${frame.subLabel}`, W / 2, midFooterY + W * 0.068);
+    }
+
+    function computeLayoutGeometry(layout) {
+      if (layout === 'grid') {
+        const W = 1000, H = 1140;
+        const padX = 62, topY = 104, gap = 24;
+        const w = (W - padX * 2 - gap) / 2;
+        const h = Math.round(w * 0.84);
+        const slots = [
+          { x: padX, y: topY, w, h },
+          { x: padX + w + gap, y: topY, w, h },
+          { x: padX, y: topY + h + gap, w, h },
+          { x: padX + w + gap, y: topY + h + gap, w, h },
+        ];
+        const footerY = topY + h * 2 + gap + 22;
+        return { W, H, slots, footerY };
+      } else {
+        const W = 640, H = 1860;
+        const padX = 52, topY = 138, gap = 24;
+        const w = W - padX * 2;
+        const h = Math.round(w * 0.68);
+        const slots = [0, 1, 2, 3].map(i => ({
+          x: padX,
+          y: topY + i * (h + gap),
+          w,
+          h
+        }));
+        const footerY = topY + 4 * h + 3 * gap + 22;
+        return { W, H, slots, footerY };
+      }
+    }
+
+    function renderCompositeToCanvas(canvas, frame, layout, photoCanvases, applyBW = false, brightness = 0, contrast = 0) {
+      const geo = computeLayoutGeometry(layout);
+      canvas.width = geo.W;
+      canvas.height = geo.H;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      ctx.fillStyle = frame.bg;
+      ctx.fillRect(0, 0, geo.W, geo.H);
+
+      geo.slots.forEach((slot, idx) => {
+        const photo = photoCanvases && photoCanvases[idx];
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+        if (photo) {
+          drawCoverImage(ctx, photo, slot.x, slot.y, slot.w, slot.h);
+        } else {
+          ctx.fillStyle = frame.style === 'dark' ? '#242A27' : '#ECE7DC';
+          ctx.fillRect(slot.x, slot.y, slot.w, slot.h);
+          ctx.fillStyle = frame.style === 'dark' ? '#8E846E' : '#9E9689';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `500 ${Math.round(slot.h * 0.16)}px "Playfair Display", serif`;
+          ctx.fillText(`0${idx + 1}`, slot.x + slot.w / 2, slot.y + slot.h / 2);
+        }
+        ctx.restore();
+      });
+
+      drawFrameDecorations(ctx, frame, geo.W, geo.H, geo.slots, geo.footerY);
+
+      if (applyBW) {
+        applyThermalBWFilter(ctx, geo.W, geo.H, brightness, contrast);
+      }
+    }
+
+    function applyThermalBWFilter(ctx, w, h, brightnessAdj = 8, contrastAdj = 22) {
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+      const c = (contrastAdj + 100) / 100;
+      const bShift = brightnessAdj * 1.4;
+
+      for (let i = 0; i < data.length; i += 4) {
+        let lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        // Lift shadows gently for thermal paper legibility
+        lum = Math.pow(lum / 255, 0.92) * 255;
+        lum = (lum - 128) * c + 128 + bShift;
+
+        let n = Math.max(0, Math.min(255, lum)) / 255;
+        n = n < 0.5
+          ? 0.5 * Math.pow(n * 2, 1.08)
+          : 1 - 0.5 * Math.pow((1 - n) * 2, 1.08);
+        const out = Math.round(n * 255);
+
+        data[i] = out;
+        data[i + 1] = out;
+        data[i + 2] = out;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // =========================================================================
+    // 7. FRAME SELECTION RENDERING
+    // =========================================================================
+    function renderFrameCards() {
+      const grid = document.getElementById('framesGrid');
+      grid.innerHTML = '';
+      document.getElementById('selectedFrameName').textContent = getSelectedFrame().name;
+
+      FRAMES.forEach(frame => {
+        const isSelected = frame.id === state.frameId;
+        const card = document.createElement('button');
+        card.className = `touch-btn text-left p-4 rounded-3xl transition flex items-center gap-4 border ${
+          isSelected
+            ? 'glass-card border-gold ring-2 ring-gold/40 shadow-goldGlow'
+            : 'glass-card-light border-gold/20 hover:border-gold/50'
+        }`;
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-20 sm:w-24 h-auto rounded shadow-md shrink-0';
+        renderCompositeToCanvas(canvas, frame, state.layout, null, false);
+
+        const info = document.createElement('div');
+        info.className = 'flex flex-col gap-1.5 flex-1';
+        info.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-serifKo font-bold text-lg sm:text-xl text-ivory">${frame.name}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-ivoryMuted leading-snug">${frame.desc}</p>
+          ${isSelected ? '<span class="inline-block self-start mt-1 px-2.5 py-0.5 text-xs rounded-full bg-gold/20 border border-gold/50 text-goldLight font-serifKo">선택됨</span>' : ''}
+        `;
+
+        card.appendChild(canvas);
+        card.appendChild(info);
+        card.addEventListener('click', () => {
+          playBellBeep(659.25, 0.14);
+          state.frameId = frame.id;
+          renderFrameCards();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. CAMERA & 4-CUT AUTO CAPTURE
+    // =========================================================================
+    const videoEl = document.getElementById('videoEl');
+    const testCamCanvas = document.getElementById('testCamCanvas');
+    const cameraErrorBox = document.getElementById('cameraErrorBox');
+
+    async function initCamera() {
+      cameraErrorBox.classList.add('hidden');
+      if (state.useTestMode) {
+        startTestMode();
+        return;
+      }
+      stopCamera();
+      videoEl.classList.remove('hidden');
+      testCamCanvas.classList.add('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showCameraError('이 브라우저에서는 카메라 기능을 지원하지 않습니다. 테스트 촬영 모드로 미리 체험해 볼 수 있습니다.');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        state.stream = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play();
+      } catch (err) {
+        showCameraError('아이패드 카메라 권한이 허용되지 않았거나 연결할 수 없습니다. [다시 연결하기] 또는 [테스트 촬영 모드]를 눌러 주세요.');
+      }
+    }
+
+    function showCameraError(msg) {
+      document.getElementById('cameraErrorMsg').textContent = msg;
+      cameraErrorBox.classList.remove('hidden');
+      cameraErrorBox.classList.add('flex');
+    }
+
+    function stopCamera() {
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+        state.stream = null;
+      }
+      if (state.testAnimId) {
+        cancelAnimationFrame(state.testAnimId);
+        state.testAnimId = null;
+      }
+    }
+
+    function startTestMode() {
+      stopCamera();
+      videoEl.classList.add('hidden');
+      testCamCanvas.classList.remove('hidden');
+      testCamCanvas.width = 960;
+      testCamCanvas.height = 720;
+      const ctx = testCamCanvas.getContext('2d');
+      let t = 0;
+
+      const draw = () => {
+        t += 0.03;
+        const grad = ctx.createRadialGradient(480, 320, 60, 480, 360, 560);
+        grad.addColorStop(0, '#2B4C3E');
+        grad.addColorStop(1, '#10211A');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 720);
+
+        // Classic golden ornament silhouette for studio test mode
+        const swing = Math.sin(t) * 10;
+        ctx.strokeStyle = '#E6C77A';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(480, 340 + swing, 120, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#F8F5EE';
+        ctx.font = '600 32px "Playfair Display", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TEST STUDIO MODE', 480, 332 + swing);
+
+        ctx.fillStyle = '#E6C77A';
+        ctx.font = '400 22px "Gowun Batang", serif';
+        ctx.fillText('카메라 연결 전 미리보기 화면', 480, 378 + swing);
+
+        state.testAnimId = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    function captureCurrentFrame() {
+      const c = document.createElement('canvas');
+      if (state.useTestMode) {
+        c.width = testCamCanvas.width;
+        c.height = testCamCanvas.height;
+        c.getContext('2d').drawImage(testCamCanvas, 0, 0);
+      } else {
+        const vw = videoEl.videoWidth || 1280;
+        const vh = videoEl.videoHeight || 960;
+        c.width = vw;
+        c.height = vh;
+        const ctx = c.getContext('2d');
+        ctx.translate(vw, 0);
+        ctx.scale(-1, 1);
+        ctx.drawImage(videoEl, 0, 0, vw, vh);
+      }
+      return c;
+    }
+
+    function triggerFlash() {
+      const f = document.getElementById('flashOverlay');
+      f.classList.add('flash');
+      setTimeout(() => f.classList.remove('flash'), 120);
+    }
+
+    function updateCamSlots() {
+      document.querySelectorAll('.cam-slot').forEach((el, idx) => {
+        el.innerHTML = '';
+        if (state.photos[idx]) {
+          const thumb = document.createElement('canvas');
+          thumb.width = 240;
+          thumb.height = 180;
+          thumb.className = 'w-full h-full object-cover';
+          drawCoverImage(thumb.getContext('2d'), state.photos[idx], 0, 0, 240, 180);
+          el.appendChild(thumb);
+          el.classList.add('border-gold');
+          el.classList.remove('border-gold/25');
+        } else {
+          el.textContent = `0${idx + 1}`;
+          el.classList.remove('border-gold');
+          el.classList.add('border-gold/25');
+        }
+      });
+    }
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    async function runCountdown(seconds = 3) {
+      const overlay = document.getElementById('countdownOverlay');
+      const text = document.getElementById('countdownText');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      for (let s = seconds; s >= 1; s--) {
+        text.textContent = s;
+        text.classList.remove('count-pop');
+        void text.offsetWidth;
+        text.classList.add('count-pop');
+        playBellBeep(s === 1 ? 880 : 587.33, 0.22);
+        await sleep(880);
+      }
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    async function startCaptureSequence() {
+      if (state.isCapturing) return;
+      state.isCapturing = true;
+      const shutterBtn = document.getElementById('shutterBtn');
+      const pill = document.getElementById('camStatusPill');
+      shutterBtn.disabled = true;
+      shutterBtn.classList.add('opacity-50');
+
+      const targets = state.retakeIndex !== null ? [state.retakeIndex] : [0, 1, 2, 3];
+      if (state.retakeIndex === null) {
+        state.photos = [null, null, null, null];
+        updateCamSlots();
+      }
+
+      for (let k = 0; k < targets.length; k++) {
+        const idx = targets[k];
+        document.getElementById('camCutLabel').textContent = `${idx + 1} / 4`;
+        pill.textContent = `${idx + 1}번째 컷 촬영을 준비하세요`;
+        await runCountdown(3);
+
+        playShutter();
+        triggerFlash();
+        state.photos[idx] = captureCurrentFrame();
+        updateCamSlots();
+        pill.textContent = `${idx + 1}번째 컷 완료`;
+
+        if (k < targets.length - 1) await sleep(1100);
+      }
+
+      playChimeSuccess();
+      await sleep(700);
+      state.isCapturing = false;
+      state.retakeIndex = null;
+      shutterBtn.disabled = false;
+      shutterBtn.classList.remove('opacity-50');
+      pill.textContent = '준비가 되면 촬영 버튼을 눌러 주세요';
+      showScreen('review');
+    }
+
+    // =========================================================================
+    // 9. REVIEW GRID & INDIVIDUAL RETAKE
+    // =========================================================================
+    function renderReviewGrid() {
+      const grid = document.getElementById('reviewGrid');
+      grid.innerHTML = '';
+
+      state.photos.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'glass-card p-4 rounded-3xl flex flex-col gap-3';
+
+        const imgWrap = document.createElement('div');
+        imgWrap.className = 'relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-forest border border-gold/25';
+        const c = document.createElement('canvas');
+        c.width = 640;
+        c.height = 480;
+        c.className = 'w-full h-full object-cover';
+        if (photo) drawCoverImage(c.getContext('2d'), photo, 0, 0, 640, 480);
+        imgWrap.appendChild(c);
+
+        const badge = document.createElement('span');
+        badge.className = 'absolute top-3 left-3 px-3 py-1 rounded-full bg-forest/85 border border-gold/40 text-goldLight font-serifEn text-sm tracking-wider';
+        badge.textContent = `CUT 0${idx + 1}`;
+        imgWrap.appendChild(badge);
+
+        const retakeBtn = document.createElement('button');
+        retakeBtn.className = 'touch-btn w-full rounded-2xl btn-outline-gold font-serifKo text-base sm:text-lg';
+        retakeBtn.textContent = '이 컷 다시 촬영하기';
+        retakeBtn.addEventListener('click', () => {
+          playBellBeep(659.25, 0.14);
+          state.retakeIndex = idx;
+          showScreen('camera');
+        });
+
+        card.appendChild(imgWrap);
+        card.appendChild(retakeBtn);
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 10. FINAL COMPOSITE, SAVE & TINYPRINT WEB SHARE INTEGRATION
+    // =========================================================================
+    function renderFinalComposite() {
+      const canvas = document.getElementById('finalCanvas');
+      renderCompositeToCanvas(
+        canvas,
+        getSelectedFrame(),
+        state.layout,
+        state.photos,
+        state.bwMode,
+        state.brightness,
+        state.contrast
+      );
+    }
+
+    function getCompositeFilename() {
+      return `한울타리_포토부스_${getTodayString().replace(/\./g, '')}_${state.bwMode ? '흑백인쇄용' : '컬러'}.png`;
+    }
+
+    function downloadFinalPhoto() {
+      const canvas = document.getElementById('finalCanvas');
+      const filename = getCompositeFilename();
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showToast('사진을 저장했습니다. 아이패드 사진/파일 앱에서 확인해 주세요.');
+      }, 'image/png');
+    }
+
+    async function shareToTinyPrint() {
+      const canvas = document.getElementById('finalCanvas');
+      const filename = getCompositeFilename();
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          openTinyPrintModal('이미지를 준비하는 중 문제가 발생했습니다. [사진 저장하기]를 먼저 이용해 주세요.');
+          return;
+        }
+        const file = new File([blob], filename, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: '한울타리 포토부스 4컷 사진',
+              text: 'TinyPrint 앱을 선택해 흑백 미니 포토프린터로 출력해 주세요.'
+            });
+            showToast('공유 메뉴가 열렸습니다. TinyPrint를 선택해 주세요.');
+          } catch (err) {
+            if (err && err.name !== 'AbortError') {
+              openTinyPrintModal('공유 메뉴에 TinyPrint가 보이지 않으면, 아래 순서대로 사진 저장 후 출력해 주세요.');
+            }
+          }
+        } else {
+          openTinyPrintModal('현재 브라우저는 직접 파일 공유를 지원하지 않습니다. 사진 저장 후 TinyPrint 앱에서 불러와 주세요.');
+        }
+      }, 'image/png');
+    }
+
+    function openTinyPrintModal(reasonText) {
+      if (reasonText) document.getElementById('modalReasonText').innerHTML = reasonText;
+      const m = document.getElementById('tinyPrintModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeTinyPrintModal() {
+      const m = document.getElementById('tinyPrintModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('homeHeaderBtn').addEventListener('click', () => {
+        stopCamera();
+        showScreen('start');
+      });
+
+      document.getElementById('startBtn').addEventListener('click', () => {
+        startBgmIfNeeded();
+        playBellBeep(783.99, 0.22);
+        requestWakeLock();
+        showScreen('frame');
+      });
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playBellBeep(659.25, 0.12);
+          state.layout = btn.dataset.layout;
+          document.querySelectorAll('.layout-btn').forEach(b => {
+            b.className = 'layout-btn touch-btn min-h-[48px] px-5 rounded-xl font-serifKo text-sm sm:text-base text-ivoryMuted hover:text-ivory';
+          });
+          btn.className = 'layout-btn touch-btn min-h-[48px] px-5 rounded-xl font-serifKo font-bold text-sm sm:text-base bg-gold text-forest shadow-sm';
+          renderFrameCards();
+        });
+      });
+
+      document.getElementById('backToStartBtn').addEventListener('click', () => showScreen('start'));
+      document.getElementById('goToCameraBtn').addEventListener('click', () => {
+        playBellBeep(783.99, 0.18);
+        state.retakeIndex = null;
+        showScreen('camera');
+      });
+
+      document.getElementById('camBackBtn').addEventListener('click', () => {
+        state.retakeIndex = null;
+        showScreen('frame');
+      });
+      document.getElementById('retryCameraBtn').addEventListener('click', () => {
+        state.useTestMode = false;
+        initCamera();
+      });
+      document.getElementById('useTestModeBtn').addEventListener('click', () => {
+        state.useTestMode = true;
+        initCamera();
+        showToast('테스트 촬영 모드로 전환되었습니다.');
+      });
+      document.getElementById('shutterBtn').addEventListener('click', startCaptureSequence);
+
+      document.getElementById('retakeAllFromReviewBtn').addEventListener('click', () => {
+        state.retakeIndex = null;
+        showScreen('camera');
+      });
+      document.getElementById('reviewBackToFrameBtn').addEventListener('click', () => showScreen('frame'));
+      document.getElementById('goToFinalBtn').addEventListener('click', () => {
+        playChimeSuccess();
+        showScreen('final');
+      });
+
+      const modeBwBtn = document.getElementById('modeBwBtn');
+      const modeColorBtn = document.getElementById('modeColorBtn');
+      modeBwBtn.addEventListener('click', () => {
+        state.bwMode = true;
+        modeBwBtn.className = 'touch-btn min-h-[42px] px-4 rounded-lg font-serifKo font-bold text-sm bg-gold text-forest';
+        modeColorBtn.className = 'touch-btn min-h-[42px] px-4 rounded-lg font-serifKo text-sm text-ivoryMuted hover:text-ivory';
+        renderFinalComposite();
+      });
+      modeColorBtn.addEventListener('click', () => {
+        state.bwMode = false;
+        modeColorBtn.className = 'touch-btn min-h-[42px] px-4 rounded-lg font-serifKo font-bold text-sm bg-gold text-forest';
+        modeBwBtn.className = 'touch-btn min-h-[42px] px-4 rounded-lg font-serifKo text-sm text-ivoryMuted hover:text-ivory';
+        renderFinalComposite();
+      });
+
+      const bSlider = document.getElementById('brightnessSlider');
+      const cSlider = document.getElementById('contrastSlider');
+      const updateSliderLabels = () => {
+        document.getElementById('brightnessVal').textContent = (state.brightness >= 0 ? '+' : '') + state.brightness;
+        document.getElementById('contrastVal').textContent = (state.contrast >= 0 ? '+' : '') + state.contrast;
+      };
+      bSlider.addEventListener('input', () => {
+        state.brightness = Number(bSlider.value);
+        updateSliderLabels();
+        renderFinalComposite();
+      });
+      cSlider.addEventListener('input', () => {
+        state.contrast = Number(cSlider.value);
+        updateSliderLabels();
+        renderFinalComposite();
+      });
+      document.getElementById('resetAdjustBtn').addEventListener('click', () => {
+        state.brightness = 8;
+        state.contrast = 22;
+        bSlider.value = 8;
+        cSlider.value = 22;
+        updateSliderLabels();
+        renderFinalComposite();
+        showToast('흑백 인쇄 자동 보정값으로 복원했습니다.');
+      });
+
+      document.getElementById('savePhotoBtn').addEventListener('click', downloadFinalPhoto);
+      document.getElementById('printShareBtn').addEventListener('click', shareToTinyPrint);
+      document.getElementById('startOverBtn').addEventListener('click', () => {
+        state.photos = [null, null, null, null];
+        state.retakeIndex = null;
+        showScreen('frame');
+      });
+      document.getElementById('showGuideLinkBtn').addEventListener('click', () => openTinyPrintModal());
+
+      document.getElementById('closeModalBtn').addEventListener('click', closeTinyPrintModal);
+      document.getElementById('modalConfirmBtn').addEventListener('click', closeTinyPrintModal);
+      document.getElementById('modalSaveBtn').addEventListener('click', downloadFinalPhoto);
+    });
+  </script>
+</body>
+</html>
